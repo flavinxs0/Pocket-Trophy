@@ -21,6 +21,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -56,6 +58,17 @@ class MainActivity : ComponentActivity() {
 }
 
 private data class InstalledApp(val label: String, val packageName: String, val icon: Bitmap)
+private data class GameAchievement(val id: Int, val name: String, val gamerscore: Int, val description: String, val group: String)
+
+private fun loadGearsAchievements(context: Context): List<GameAchievement> = runCatching {
+    val json = org.json.JSONObject(context.assets.open("gears_of_war_achievements.json").bufferedReader().use { it.readText() })
+    val array = json.getJSONArray("achievements")
+    (0 until array.length()).map { index ->
+        val item = array.getJSONObject(index)
+        GameAchievement(item.getInt("id"), item.getString("name"), item.getInt("gamerscore"),
+            item.getString("description"), item.getString("group"))
+    }
+}.getOrDefault(emptyList())
 
 @Composable
 private fun PocketTrophyApp() {
@@ -65,6 +78,7 @@ private fun PocketTrophyApp() {
     val prefs = remember { context.getSharedPreferences("pocket_trophy", Context.MODE_PRIVATE) }
     var page by remember { mutableStateOf("INÍCIO") }
     var apps by remember { mutableStateOf(emptyList<InstalledApp>()) }
+    val gearsAchievements = remember { loadGearsAchievements(context) }
     var playerName by remember { mutableStateOf(prefs.getString("player_name", "Player") ?: "Player") }
     var xp by remember { mutableIntStateOf(prefs.getInt("xp", 0)) }
     var wallpaper by remember { mutableIntStateOf(prefs.getInt("wallpaper", 0)) }
@@ -207,7 +221,7 @@ private fun PocketTrophyApp() {
                                 }
                             }
                             "TROFÉUS" -> {
-                                Column {
+                                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                                     Text("SUA JORNADA, SUAS CONQUISTAS", color = Gold, fontWeight = FontWeight.Bold)
                                     Spacer(Modifier.height(12.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -217,8 +231,42 @@ private fun PocketTrophyApp() {
                                         StatTile("BRONZE", "0")
                                     }
                                     Spacer(Modifier.height(18.dp))
-                                    Text("CONQUISTAS POCKET TROPHY", color = Color.White, fontWeight = FontWeight.Bold)
-                                    Text("Este espaço será dedicado às conquistas próprias do Pocket Trophy: desafios de jogo, metas de XP e marcos da sua biblioteca. Não depende de conta externa.", color = Muted)
+                                    Text("GEARS OF WAR  •  XBOX 360", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                    Text("\${gearsAchievements.size}/57 conquistas no catálogo  •  0/1.250 G desbloqueados", color = Gold, fontSize = 12.sp)
+                                    Text("Jogo base: 49 conquistas / 1.000 G  •  DLC: 8 conquistas / 250 G", color = Muted, fontSize = 11.sp)
+                                    Spacer(Modifier.height(14.dp))
+                                    if (gearsAchievements.isEmpty()) {
+                                        Text("Não foi possível carregar o catálogo de conquistas.", color = Muted)
+                                    } else {
+                                        val groups = listOf(
+                                            "base" to "JOGO BASE",
+                                            "hidden_fronts" to "DLC — HIDDEN FRONTS",
+                                            "title_update" to "DLC — TITLE UPDATE"
+                                        )
+                                        groups.forEach { (groupId, groupTitle) ->
+                                            val groupItems = gearsAchievements.filter { it.group == groupId }
+                                            if (groupItems.isNotEmpty()) {
+                                                Text(groupTitle, color = Purple, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                                                    modifier = Modifier.padding(top = 12.dp, bottom = 7.dp))
+                                                groupItems.forEach { achievement ->
+                                                    Row(
+                                                        Modifier.fillMaxWidth().padding(bottom = 7.dp)
+                                                            .background(Panel, RoundedCornerShape(12.dp)).padding(12.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Column(Modifier.weight(1f)) {
+                                                            Text(achievement.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                                            Text(achievement.description, color = Muted, fontSize = 10.sp)
+                                                            Text("BLOQUEADA", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                                        }
+                                                        Text("\${achievement.gamerscore} G", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Spacer(Modifier.height(14.dp))
+                                    Text("Os desbloqueios serão ativados conforme os eventos reais do jogo forem conectados ao Pocket Trophy. Nenhuma conquista é liberada automaticamente.", color = Muted, fontSize = 11.sp)
                                 }
                             }
                             "PERFIL" -> {
