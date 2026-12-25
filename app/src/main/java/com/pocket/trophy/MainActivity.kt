@@ -153,8 +153,8 @@ private fun PocketTrophyApp() {
     var showKeyboard by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
     var collectionName by remember { mutableStateOf("") }
-    var collections by remember { mutableStateOf(prefs.getStringSet("collections", emptySet())?.toList()?.sorted() ?: emptyList()) }
-    var favorites by remember { mutableStateOf(prefs.getStringSet("favorites", emptySet()) ?: emptySet()) }
+    var collections by remember { mutableStateOf<List<String>>(prefs.getStringSet("collections", emptySet<String>())?.toList()?.sorted() ?: emptyList()) }
+    var favorites by remember { mutableStateOf<Set<String>>(prefs.getStringSet("favorites", emptySet<String>()) ?: emptySet()) }
     fun toggleFavorite(packageName: String) {
         favorites = if (packageName in favorites) favorites - packageName else favorites + packageName
         prefs.edit().putStringSet("favorites", favorites).apply()
