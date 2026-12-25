@@ -101,7 +101,20 @@ private fun PocketTrophyApp() {
     var page by remember { mutableStateOf("INÍCIO") }
     var apps by remember { mutableStateOf(emptyList<InstalledApp>()) }
     val gearsAchievements = remember { loadGearsAchievements(context) }
-    var players by remember { mutableStateOf(readPlayers(prefs)) }
+    var players by remember {
+        mutableStateOf(readPlayers(prefs).ifEmpty {
+            if (prefs.contains("player_name") || prefs.contains("xp")) {
+                val legacy = LocalPlayer(
+                    java.util.UUID.randomUUID().toString(),
+                    prefs.getString("player_name", "Player") ?: "Player",
+                    prefs.getInt("xp", 0),
+                    null
+                )
+                writePlayers(prefs, listOf(legacy), legacy.id)
+                listOf(legacy)
+            } else emptyList()
+        })
+    }
     var activePlayerId by remember { mutableStateOf(prefs.getString("active_player", "") ?: "") }
     var showAccountManager by remember { mutableStateOf(players.isEmpty()) }
     var creatingAccount by remember { mutableStateOf(false) }
