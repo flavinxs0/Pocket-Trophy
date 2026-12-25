@@ -50,7 +50,7 @@ private val Panel = Color(0xFF171827)
 private val Purple = Color(0xFF9B5CFF)
 private val Gold = Color(0xFFFFC857)
 private val Muted = Color(0xFF9A9BB0)
-private val pages = listOf("INÍCIO", "BIBLIOTECA", "TROFÉUS", "PERFIL", "CONFIGURAÇÕES")
+private val pages = listOf("INÍCIO", "JOGOS", "BIBLIOTECA", "COLEÇÕES", "TROFÉUS", "PERFIL", "CONFIGURAÇÕES")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -150,6 +150,15 @@ private fun PocketTrophyApp() {
     }
     var wallpaper by remember { mutableIntStateOf(prefs.getInt("wallpaper", 0)) }
     var showControl by remember { mutableStateOf(false) }
+    var showKeyboard by remember { mutableStateOf(false) }
+    var searchText by remember { mutableStateOf("") }
+    var collectionName by remember { mutableStateOf("") }
+    var collections by remember { mutableStateOf(prefs.getStringSet("collections", emptySet())?.toList()?.sorted() ?: emptyList()) }
+    var favorites by remember { mutableStateOf(prefs.getStringSet("favorites", emptySet()) ?: emptySet()) }
+    fun toggleFavorite(packageName: String) {
+        favorites = if (packageName in favorites) favorites - packageName else favorites + packageName
+        prefs.edit().putStringSet("favorites", favorites).apply()
+    }
     var appCount by remember { mutableIntStateOf(0) }
     val audio = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     var volume by remember { mutableFloatStateOf(audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat()) }
@@ -272,23 +281,33 @@ private fun PocketTrophyApp() {
                                     Text("Sua biblioteca, conquistas e perfil em um só lugar.", color = Muted)
                                     Spacer(Modifier.height(25.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        HomeTile("BIBLIOTECA", "$appCount aplicativos", { page = "BIBLIOTECA" }, Modifier.weight(1f))
-                                        HomeTile("TROFÉUS", "Sua coleção", { page = "TROFÉUS" }, Modifier.weight(1f))
-                                        HomeTile("PERFIL", "$xp XP • nível ${1 + xp / 100}", { page = "PERFIL" }, Modifier.weight(1f))
+                                        HomeTile("JOGAR AGORA", "$appCount jogos e apps", { page = "JOGOS" }, Modifier.weight(1f))
+                                        HomeTile("COLEÇÕES", "${collections.size} coleções", { page = "COLEÇÕES" }, Modifier.weight(1f))
+                                        HomeTile("TROFÉUS", "Sua jornada", { page = "TROFÉUS" }, Modifier.weight(1f))
                                     }
                                     Spacer(Modifier.height(22.dp))
-                                    Text("ABERTOS RECENTEMENTE", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Text("Seus aplicativos aparecem na Biblioteca. Selecione um para iniciar.", color = Muted, fontSize = 12.sp)
+                                    Spacer(Modifier.height(18.dp))
+                                    Text("ACESSO RÁPIDO", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        HomeTile("PESQUISAR", "Encontrar um jogo", { showKeyboard = true }, Modifier.weight(1f))
+                                        HomeTile("FAVORITOS", "${favorites.size} salvos", { page = "JOGOS"; searchText = "#FAVORITOS" }, Modifier.weight(1f))
+                                        HomeTile("CONTROLES", "Bluetooth e gamepad", { showControl = true }, Modifier.weight(1f))
+                                    }
                                 }
                             }
-                            "BIBLIOTECA" -> {
+                            "JOGOS", "BIBLIOTECA" -> {
                                 Column {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("$appCount aplicativos instalados", color = Muted, modifier = Modifier.weight(1f))
+                                        Text("${apps.size} aplicativos instalados • ${favorites.size} favoritos", color = Muted, modifier = Modifier.weight(1f))
+                                        TextButton(onClick = { showKeyboard = true }) { Text("PESQUISAR") }
                                         TextButton(onClick = { refreshApps() }) { Text("ATUALIZAR") }
                                     }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        FilterChip(selected = searchText.isBlank(), onClick = { searchText = "" }, label = { Text("TODOS") })
+                                        FilterChip(selected = searchText == "#FAVORITOS", onClick = { searchText = "#FAVORITOS" }, label = { Text("FAVORITOS") })
+                                    }
                                     LazyVerticalGrid(columns = GridCells.Adaptive(118.dp), contentPadding = PaddingValues(4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        items(apps, key = { it.packageName }) { app ->
+                                        items(apps.filter { app -> when (searchText) { "#FAVORITOS" -> app.packageName in favorites; else -> searchText.isBlank() || app.label.contains(searchText, true) } }, key = { it.packageName }) { app ->
                                             Column(
                                                 Modifier.background(Panel.copy(alpha = .92f), RoundedCornerShape(14.dp))
                                                     .clickable { pm.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity) }
@@ -298,9 +317,39 @@ private fun PocketTrophyApp() {
                                                 Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(54.dp))
                                                 Spacer(Modifier.height(8.dp))
                                                 Text(app.label, color = Color.White, fontSize = 11.sp, maxLines = 2)
+                                                Text(if (app.packageName in favorites) "★ FAVORITO" else "☆ FAVORITAR", color = Gold, fontSize = 9.sp,
+                                                    modifier = Modifier.clickable { toggleFavorite(app.packageName) }.padding(5.dp))
                                             }
                                         }
                                     }
+                                }
+                            }
+                            "COLEÇÕES" -> {
+                                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Text("SUAS COLEÇÕES PERSONALIZADAS", color = Gold, fontWeight = FontWeight.Bold)
+                                    Text("Organize os jogos instalados por franquia, plataforma ou do seu jeito.", color = Muted, fontSize = 12.sp)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        OutlinedTextField(value = collectionName, onValueChange = { collectionName = it }, label = { Text("Nome da coleção") }, singleLine = true, modifier = Modifier.weight(1f))
+                                        Spacer(Modifier.width(8.dp))
+                                        Button(onClick = {
+                                            val name = collectionName.trim()
+                                            if (name.isNotEmpty()) {
+                                                collections = (collections + name).distinct().sorted()
+                                                prefs.edit().putStringSet("collections", collections.toSet()).apply()
+                                                collectionName = ""
+                                            }
+                                        }) { Text("CRIAR") }
+                                    }
+                                    collections.forEach { name ->
+                                        Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Text("▦  $name", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                            TextButton(onClick = {
+                                                collections = collections - name
+                                                prefs.edit().putStringSet("collections", collections.toSet()).apply()
+                                            }) { Text("REMOVER", color = Gold) }
+                                        }
+                                    }
+                                    if (collections.isEmpty()) Text("Nenhuma coleção criada ainda.", color = Muted)
                                 }
                             }
                             "TROFÉUS" -> {
@@ -370,6 +419,14 @@ private fun PocketTrophyApp() {
                             else -> {
                                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Text("PERSONALIZAÇÃO", color = Gold, fontWeight = FontWeight.Bold)
+                                    Text("INTERFACE E EXPERIÊNCIA", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("Layout inspirado em consoles • modo paisagem • navegação por toque e controle.", color = Muted, fontSize = 12.sp)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(onClick = { showKeyboard = true }) { Text("TECLADO VIRTUAL") }
+                                        OutlinedButton(onClick = { showAccountManager = true }) { Text("PERFIS") }
+                                    }
+                                    Text("BIBLIOTECA ANDROID", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("O Pocket Trophy detecta aplicativos com atividade de inicialização. ROMs e emuladores podem ser adicionados quando o acesso a pastas e os formatos forem implementados.", color = Muted, fontSize = 11.sp)
                                     Text("Tema escuro • orientação horizontal • touchscreen e controle Bluetooth/teclado", color = Muted)
                                     Text("PAPEL DE PAREDE", color = Color.White, fontWeight = FontWeight.Bold)
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -445,6 +502,32 @@ private fun PocketTrophyApp() {
                                 Button(onClick = { creatingAccount = true }, modifier = Modifier.fillMaxWidth()) { Text("ADICIONAR CONTA") }
                                 TextButton(onClick = { showAccountManager = false }, modifier = Modifier.align(Alignment.End)) { Text("FECHAR") }
                             }
+                        }
+                    }
+                }
+            }
+
+            if (showKeyboard) {
+                Dialog(onDismissRequest = { showKeyboard = false }) {
+                    Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("PESQUISAR JOGOS", color = Gold, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { showKeyboard = false }) { Text("FECHAR") }
+                        }
+                        OutlinedTextField(value = searchText.takeUnless { it == "#FAVORITOS" } ?: "", onValueChange = { searchText = it }, label = { Text("Nome do jogo ou aplicativo") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM").forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                row.forEach { key ->
+                                    Box(Modifier.weight(1f).background(Background, RoundedCornerShape(7.dp)).clickable { searchText = (searchText.takeUnless { it == "#FAVORITOS" } ?: "") + key }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                        Text(key.toString(), color = Color.White, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { searchText = "" }) { Text("LIMPAR") }
+                            OutlinedButton(onClick = { searchText = searchText.dropLast(1) }) { Text("APAGAR") }
+                            Button(onClick = { showKeyboard = false }) { Text("CONCLUIR") }
                         }
                     }
                 }
