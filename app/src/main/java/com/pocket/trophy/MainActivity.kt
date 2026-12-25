@@ -18,6 +18,11 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -227,6 +232,19 @@ private fun PocketTrophyApp() {
         ) {
             var selectedAppIndex by remember { mutableIntStateOf(0) }
             val selectedApp = apps.getOrNull(selectedAppIndex.coerceIn(0, (apps.size - 1).coerceAtLeast(0)))
+            if (page == "INÍCIO" && selectedApp != null) {
+                Image(selectedApp.icon.asImageBitmap(), contentDescription = null,
+                    modifier = Modifier.fillMaxSize().blur(54.dp).graphicsLayer {
+                        alpha = 0.23f; scaleX = 1.45f; scaleY = 1.45f; translationX = size.width * 0.22f
+                    })
+                Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(
+                    Background.copy(alpha = .98f), Background.copy(alpha = .82f),
+                    Color(0xFF171022).copy(alpha = .52f), Background.copy(alpha = .72f)
+                ))))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
+                    Background.copy(alpha = .30f), Color.Transparent, Background.copy(alpha = .94f)
+                ))))
+            }
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 30.dp), verticalAlignment = Alignment.CenterVertically) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -264,17 +282,29 @@ private fun PocketTrophyApp() {
                                     Row(Modifier.fillMaxWidth().height(166.dp).padding(start = 30.dp, top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                         visibleApps.forEach { app ->
                                             val chosen = app.packageName == selectedApp?.packageName
-                                            Column(Modifier.width(112.dp).clickable { selectedAppIndex = apps.indexOf(app) }.background(if (chosen) Color.White.copy(alpha = .15f) else Color.White.copy(alpha = .045f), RoundedCornerShape(15.dp)).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                                Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(if (chosen) 76.dp else 66.dp))
-                                                Spacer(Modifier.height(7.dp)); Text(app.label, color = if (chosen) Color.White else Muted, fontSize = 10.sp, maxLines = 1)
+                                            val tileScale by animateFloatAsState(if (chosen) 1.10f else 0.91f, animationSpec = spring(dampingRatio = .72f, stiffness = 280f), label = "tileScale")
+                                            val tileGlow by animateFloatAsState(if (chosen) 1f else 0f, animationSpec = tween(260), label = "tileGlow")
+                                            Column(Modifier.width(116.dp).graphicsLayer { scaleX = tileScale; scaleY = tileScale }
+                                                .clickable { selectedAppIndex = apps.indexOf(app) }
+                                                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = .17f + .10f * tileGlow), Color.White.copy(alpha = .035f))), RoundedCornerShape(18.dp))
+                                                .padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Image(app.icon.asImageBitmap(), contentDescription = app.label,
+                                                    modifier = Modifier.size(78.dp).graphicsLayer { alpha = if (chosen) 1f else .76f })
+                                                Spacer(Modifier.height(8.dp))
+                                                Text(app.label, color = if (chosen) Color.White else Muted, fontSize = 10.sp, maxLines = 1, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal)
                                             }
                                         }
                                     }
                                     Row(Modifier.fillMaxSize().padding(start = 40.dp, end = 34.dp, top = 4.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Column(Modifier.weight(1f)) {
                                             Text("POCKET TROPHY  /  JOGOS", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold); Spacer(Modifier.height(8.dp))
-                                            Text(selectedApp?.label ?: "Sua biblioteca", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                            Spacer(Modifier.height(8.dp)); Text("Disponível neste dispositivo  •  Aplicativo Android", color = Muted, fontSize = 13.sp)
+                                            AnimatedContent(targetState = selectedApp?.packageName, transitionSpec = {
+                                                (fadeIn(tween(360)) + androidx.compose.animation.slideInVertically(tween(360)) { it / 5 }) togetherWith
+                                                    (fadeOut(tween(180)) + androidx.compose.animation.slideOutVertically(tween(180)) { -it / 8 })
+                                            }, label = "heroTitle") {
+                                                Text(selectedApp?.label ?: "Sua biblioteca", color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                            }
+                                            Spacer(Modifier.height(8.dp)); Text("Disponível neste dispositivo  •  Aplicativo Android", color = Color.White.copy(alpha = .68f), fontSize = 13.sp)
                                             Spacer(Modifier.height(22.dp))
                                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                                 Button(onClick = { selectedApp?.let { pm.getLaunchIntentForPackage(it.packageName)?.let(context::startActivity) } }, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Background), shape = RoundedCornerShape(24.dp), contentPadding = PaddingValues(horizontal = 28.dp, vertical = 13.dp)) { Text("▶  Jogar", fontWeight = FontWeight.Bold) }
@@ -286,7 +316,15 @@ private fun PocketTrophyApp() {
                                                 listOf("BIBLIOTECA" to (appCount.toString() + " itens"), "COLEÇÕES" to collections.size.toString(), "PERFIL" to ("Nível " + (1 + xp / 100)), "TROFÉUS" to "57 no catálogo").forEach { (k,v) -> Column { Text(k, color = Muted, fontSize = 9.sp); Text(v, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) } }
                                             }
                                         }
-                                        if (selectedApp != null) Image(selectedApp.icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(190.dp).padding(12.dp))
+                                        if (selectedApp != null) {
+                                            AnimatedContent(targetState = selectedApp.packageName, transitionSpec = {
+                                                (fadeIn(tween(420)) + androidx.compose.animation.scaleIn(initialScale = .82f, animationSpec = spring(dampingRatio = .68f))) togetherWith
+                                                    (fadeOut(tween(220)) + androidx.compose.animation.scaleOut(targetScale = 1.12f, animationSpec = tween(220)))
+                                            }, label = "heroArtwork") {
+                                                Image(selectedApp.icon.asImageBitmap(), contentDescription = selectedApp.label,
+                                                    modifier = Modifier.size(260.dp).padding(8.dp).graphicsLayer { shadowElevation = 24.dp.toPx() })
+                                            }
+                                        }
                                     }
                                 } else { Column(Modifier.fillMaxSize().padding(42.dp), verticalArrangement = Arrangement.Center) { Text("Nenhum jogo encontrado", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold); Text("Instale aplicativos ou ajuste a pesquisa para preencher sua biblioteca.", color = Muted); Button(onClick = { page = "BIBLIOTECA"; searchText = "" }) { Text("Abrir biblioteca") } } }
                             }
