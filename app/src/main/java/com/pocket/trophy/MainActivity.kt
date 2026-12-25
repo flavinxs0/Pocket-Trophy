@@ -23,6 +23,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -224,231 +225,83 @@ private fun PocketTrophyApp() {
                 } else false
             }.focusable()
         ) {
-            Row(Modifier.fillMaxSize().padding(24.dp)) {
-                Column(Modifier.width(210.dp).fillMaxHeight()) {
-                    Text("POCKET", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                    Text("TROPHY", color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                    Spacer(Modifier.height(12.dp))
-                    Row(
-                        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).clickable {
-                            showAccountManager = true
-                            creatingAccount = false
-                        }.padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        PlayerAvatar(activePlayer?.avatarUri, playerName)
-                        Spacer(Modifier.width(9.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(playerName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
-                            Text("TROCAR PERFIL", color = Gold, fontSize = 9.sp)
+            var selectedAppIndex by remember { mutableIntStateOf(0) }
+            val selectedApp = apps.getOrNull(selectedAppIndex.coerceIn(0, (apps.size - 1).coerceAtLeast(0)))
+            Column(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 30.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf(Purple, Gold).forEach { Box(Modifier.size(9.dp).background(it, RoundedCornerShape(3.dp))) } }
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf(Color(0xFF6C43B5), Color(0xFFFFD98A)).forEach { Box(Modifier.size(9.dp).background(it, RoundedCornerShape(3.dp))) } }
                         }
-                        Text("⌄", color = Gold, fontSize = 18.sp)
+                        Spacer(Modifier.width(14.dp)); Text("POCKET", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black); Text(" TROPHY", color = Gold, fontSize = 18.sp, fontWeight = FontWeight.Black)
                     }
-                    Spacer(Modifier.height(18.dp))
-                    pages.forEach { item ->
-                        val active = page == item
-                        Box(
-                            Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                                .background(if (active) Purple.copy(alpha = .25f) else Color.Transparent, RoundedCornerShape(12.dp))
-                                .clickable { page = item }
-                                .padding(horizontal = 14.dp, vertical = 13.dp)
-                        ) {
-                            Text(item, color = if (active) Color.White else Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Spacer(Modifier.width(34.dp))
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        listOf("INÍCIO", "JOGOS", "BIBLIOTECA", "COLEÇÕES", "TROFÉUS").forEach { tab ->
+                            Column(Modifier.clickable { page = tab }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(if (tab == "INÍCIO") "Jogos" else tab.lowercase().replaceFirstChar { it.uppercase() }, color = if (page == tab) Color.White else Muted, fontSize = 14.sp, fontWeight = if (page == tab) FontWeight.Bold else FontWeight.Normal)
+                                Spacer(Modifier.height(5.dp)); Box(Modifier.width(if (page == tab) 28.dp else 0.dp).height(2.dp).background(Gold, RoundedCornerShape(2.dp)))
+                            }
                         }
                     }
-                    Spacer(Modifier.weight(1f))
-                    Text("$playerName  •  Nível ${1 + xp / 100}", color = Gold, fontSize = 12.sp)
-                    Text("$xp XP  •  ${players.size} perfil(is)", color = Muted, fontSize = 11.sp)
+                    TextButton(onClick = { showKeyboard = true }) { Text("⌕", color = Color.White, fontSize = 22.sp) }
+                    TextButton(onClick = { page = "CONFIGURAÇÕES" }) { Text("⚙", color = Color.White, fontSize = 20.sp) }
+                    Box(Modifier.clickable { showAccountManager = true }.padding(start = 8.dp)) { PlayerAvatar(activePlayer?.avatarUri, playerName, 38.dp) }
                 }
-                Spacer(Modifier.width(22.dp))
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(page, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("POCKET TROPHY  /  0.2.0", color = Muted, fontSize = 10.sp)
-                            Spacer(Modifier.width(12.dp))
-                            TextButton(onClick = { showControl = true }) { Text("CENTRAL  ⚙", color = Gold) }
-                        }
-                    }
-                    Spacer(Modifier.height(18.dp))
-                    AnimatedContent(targetState = page, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "page") { current ->
-                        when (current) {
-                            "INÍCIO" -> {
-                                Column(Modifier.fillMaxSize()) {
-                                    Text("SEU UNIVERSO GAMER", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    Spacer(Modifier.height(10.dp))
-                                    Text("Tudo pronto para jogar?", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                                    Text("Sua biblioteca, conquistas e perfil em um só lugar.", color = Muted)
-                                    Spacer(Modifier.height(25.dp))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        HomeTile("JOGAR AGORA", "$appCount jogos e apps", { page = "JOGOS" }, Modifier.weight(1f))
-                                        HomeTile("COLEÇÕES", "${collections.size} coleções", { page = "COLEÇÕES" }, Modifier.weight(1f))
-                                        HomeTile("TROFÉUS", "Sua jornada", { page = "TROFÉUS" }, Modifier.weight(1f))
-                                    }
-                                    Spacer(Modifier.height(22.dp))
-                                    Spacer(Modifier.height(18.dp))
-                                    Text("ACESSO RÁPIDO", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        HomeTile("PESQUISAR", "Encontrar um jogo", { showKeyboard = true }, Modifier.weight(1f))
-                                        HomeTile("FAVORITOS", "${favorites.size} salvos", { page = "JOGOS"; searchText = "#FAVORITOS" }, Modifier.weight(1f))
-                                        HomeTile("CONTROLES", "Bluetooth e gamepad", { showControl = true }, Modifier.weight(1f))
-                                    }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
+                AnimatedContent(targetState = page, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "ps5view") { current ->
+                    when (current) {
+                        "INÍCIO" -> {
+                            Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 30.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    FilterChip(selected = searchText != "#FAVORITOS", onClick = { searchText = "" }, label = { Text("TODOS  " + apps.size) })
+                                    FilterChip(selected = searchText == "#FAVORITOS", onClick = { searchText = "#FAVORITOS" }, label = { Text("FAVORITOS  " + favorites.size) })
+                                    Spacer(Modifier.weight(1f)); Text(apps.size.toString() + " JOGOS E APLICATIVOS", color = Muted, fontSize = 10.sp)
                                 }
-                            }
-                            "JOGOS", "BIBLIOTECA" -> {
-                                Column {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("${apps.size} aplicativos instalados • ${favorites.size} favoritos", color = Muted, modifier = Modifier.weight(1f))
-                                        TextButton(onClick = { showKeyboard = true }) { Text("PESQUISAR") }
-                                        TextButton(onClick = { refreshApps() }) { Text("ATUALIZAR") }
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        FilterChip(selected = searchText.isBlank(), onClick = { searchText = "" }, label = { Text("TODOS") })
-                                        FilterChip(selected = searchText == "#FAVORITOS", onClick = { searchText = "#FAVORITOS" }, label = { Text("FAVORITOS") })
-                                    }
-                                    LazyVerticalGrid(columns = GridCells.Adaptive(118.dp), contentPadding = PaddingValues(4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        items(apps.filter { app -> when (searchText) { "#FAVORITOS" -> app.packageName in favorites; else -> searchText.isBlank() || app.label.contains(searchText, true) } }, key = { it.packageName }) { app ->
-                                            Column(
-                                                Modifier.background(Panel.copy(alpha = .92f), RoundedCornerShape(14.dp))
-                                                    .clickable { pm.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity) }
-                                                    .padding(12.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally
-                                            ) {
-                                                Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(54.dp))
-                                                Spacer(Modifier.height(8.dp))
-                                                Text(app.label, color = Color.White, fontSize = 11.sp, maxLines = 2)
-                                                Text(if (app.packageName in favorites) "★ FAVORITO" else "☆ FAVORITAR", color = Gold, fontSize = 9.sp,
-                                                    modifier = Modifier.clickable { toggleFavorite(app.packageName) }.padding(5.dp))
+                                val visibleApps = apps.filter { a -> if (searchText == "#FAVORITOS") a.packageName in favorites else searchText.isBlank() || a.label.contains(searchText, true) }
+                                if (visibleApps.isNotEmpty()) {
+                                    Row(Modifier.fillMaxWidth().height(166.dp).padding(start = 30.dp, top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        visibleApps.forEach { app ->
+                                            val chosen = app.packageName == selectedApp?.packageName
+                                            Column(Modifier.width(112.dp).clickable { selectedAppIndex = apps.indexOf(app) }.background(if (chosen) Color.White.copy(alpha = .15f) else Color.White.copy(alpha = .045f), RoundedCornerShape(15.dp)).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(if (chosen) 76.dp else 66.dp))
+                                                Spacer(Modifier.height(7.dp)); Text(app.label, color = if (chosen) Color.White else Muted, fontSize = 10.sp, maxLines = 1)
                                             }
                                         }
                                     }
-                                }
-                            }
-                            "COLEÇÕES" -> {
-                                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Text("SUAS COLEÇÕES PERSONALIZADAS", color = Gold, fontWeight = FontWeight.Bold)
-                                    Text("Organize os jogos instalados por franquia, plataforma ou do seu jeito.", color = Muted, fontSize = 12.sp)
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        OutlinedTextField(value = collectionName, onValueChange = { collectionName = it }, label = { Text("Nome da coleção") }, singleLine = true, modifier = Modifier.weight(1f))
-                                        Spacer(Modifier.width(8.dp))
-                                        Button(onClick = {
-                                            val name = collectionName.trim()
-                                            if (name.isNotEmpty()) {
-                                                collections = (collections + name).distinct().sorted()
-                                                prefs.edit().putStringSet("collections", collections.toSet()).apply()
-                                                collectionName = ""
+                                    Row(Modifier.fillMaxSize().padding(start = 40.dp, end = 34.dp, top = 4.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text("POCKET TROPHY  /  JOGOS", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold); Spacer(Modifier.height(8.dp))
+                                            Text(selectedApp?.label ?: "Sua biblioteca", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                            Spacer(Modifier.height(8.dp)); Text("Disponível neste dispositivo  •  Aplicativo Android", color = Muted, fontSize = 13.sp)
+                                            Spacer(Modifier.height(22.dp))
+                                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                Button(onClick = { selectedApp?.let { pm.getLaunchIntentForPackage(it.packageName)?.let(context::startActivity) } }, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Background), shape = RoundedCornerShape(24.dp), contentPadding = PaddingValues(horizontal = 28.dp, vertical = 13.dp)) { Text("▶  Jogar", fontWeight = FontWeight.Bold) }
+                                                OutlinedButton(onClick = { selectedApp?.let { toggleFavorite(it.packageName) } }, shape = RoundedCornerShape(24.dp)) { Text(if (selectedApp?.packageName in favorites) "★ Favorito" else "☆ Favoritar", color = Color.White) }
+                                                OutlinedButton(onClick = { page = "BIBLIOTECA" }, shape = RoundedCornerShape(24.dp)) { Text("Opções", color = Color.White) }
                                             }
-                                        }) { Text("CRIAR") }
-                                    }
-                                    collections.forEach { name ->
-                                        Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Text("▦  $name", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                            TextButton(onClick = {
-                                                collections = collections - name
-                                                prefs.edit().putStringSet("collections", collections.toSet()).apply()
-                                            }) { Text("REMOVER", color = Gold) }
-                                        }
-                                    }
-                                    if (collections.isEmpty()) Text("Nenhuma coleção criada ainda.", color = Muted)
-                                }
-                            }
-                            "TROFÉUS" -> {
-                                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                                    Text("SUA JORNADA, SUAS CONQUISTAS", color = Gold, fontWeight = FontWeight.Bold)
-                                    Spacer(Modifier.height(12.dp))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        StatTile("PLATINA", "0")
-                                        StatTile("OURO", "0")
-                                        StatTile("PRATA", "0")
-                                        StatTile("BRONZE", "0")
-                                    }
-                                    Spacer(Modifier.height(18.dp))
-                                    Text("GEARS OF WAR  •  XBOX 360", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                    Text("\${gearsAchievements.size}/57 conquistas no catálogo  •  0/1.250 G desbloqueados", color = Gold, fontSize = 12.sp)
-                                    Text("Jogo base: 49 conquistas / 1.000 G  •  DLC: 8 conquistas / 250 G", color = Muted, fontSize = 11.sp)
-                                    Spacer(Modifier.height(14.dp))
-                                    if (gearsAchievements.isEmpty()) {
-                                        Text("Não foi possível carregar o catálogo de conquistas.", color = Muted)
-                                    } else {
-                                        val groups = listOf(
-                                            "base" to "JOGO BASE",
-                                            "hidden_fronts" to "DLC — HIDDEN FRONTS",
-                                            "title_update" to "DLC — TITLE UPDATE"
-                                        )
-                                        groups.forEach { (groupId, groupTitle) ->
-                                            val groupItems = gearsAchievements.filter { it.group == groupId }
-                                            if (groupItems.isNotEmpty()) {
-                                                Text(groupTitle, color = Purple, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                                                    modifier = Modifier.padding(top = 12.dp, bottom = 7.dp))
-                                                groupItems.forEach { achievement ->
-                                                    Row(
-                                                        Modifier.fillMaxWidth().padding(bottom = 7.dp)
-                                                            .background(Panel, RoundedCornerShape(12.dp)).padding(12.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Column(Modifier.weight(1f)) {
-                                                            Text(achievement.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                                            Text(achievement.description, color = Muted, fontSize = 10.sp)
-                                                            Text("BLOQUEADA", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                                        }
-                                                        Text("\${achievement.gamerscore} G", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                                    }
-                                                }
+                                            Spacer(Modifier.height(24.dp))
+                                            Row(horizontalArrangement = Arrangement.spacedBy(26.dp)) {
+                                                listOf("BIBLIOTECA" to (appCount.toString() + " itens"), "COLEÇÕES" to collections.size.toString(), "PERFIL" to ("Nível " + (1 + xp / 100)), "TROFÉUS" to "57 no catálogo").forEach { (k,v) -> Column { Text(k, color = Muted, fontSize = 9.sp); Text(v, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) } }
                                             }
                                         }
+                                        if (selectedApp != null) Image(selectedApp.icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(190.dp).padding(12.dp))
                                     }
-                                    Spacer(Modifier.height(14.dp))
-                                    Text("Os desbloqueios serão ativados conforme os eventos reais do jogo forem conectados ao Pocket Trophy. Nenhuma conquista é liberada automaticamente.", color = Muted, fontSize = 11.sp)
-                                }
-                            }
-                            "PERFIL" -> {
-                                Column {
-                                    Text(playerName, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                                    Text("PERFIL POCKET TROPHY", color = Gold)
-                                    Spacer(Modifier.height(14.dp))
-                                    Text("NÍVEL ${1 + xp / 100}", color = Purple, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                                    Text("$xp / 100 XP para o próximo nível", color = Muted)
-                                    Spacer(Modifier.height(12.dp))
-                                    LinearProgressIndicator(progress = { (xp % 100) / 100f }, modifier = Modifier.width(260.dp), color = Gold)
-                                    Spacer(Modifier.height(14.dp))
-                                    Button(onClick = { xp += 25; savePlayerProfile(playerName, xp, activePlayer?.avatarUri) }) { Text("REGISTRAR +25 XP") }
-                                    OutlinedTextField(value = playerName, onValueChange = { playerName = it; savePlayerProfile(it, xp, activePlayer?.avatarUri) }, label = { Text("Nome do jogador") }, singleLine = true)
-                                    TextButton(onClick = { showAccountManager = true }) { Text("TROCAR / GERENCIAR PERFIS", color = Gold) }
-                                }
-                            }
-                            else -> {
-                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Text("PERSONALIZAÇÃO", color = Gold, fontWeight = FontWeight.Bold)
-                                    Text("INTERFACE E EXPERIÊNCIA", color = Color.White, fontWeight = FontWeight.Bold)
-                                    Text("Layout inspirado em consoles • modo paisagem • navegação por toque e controle.", color = Muted, fontSize = 12.sp)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedButton(onClick = { showKeyboard = true }) { Text("TECLADO VIRTUAL") }
-                                        OutlinedButton(onClick = { showAccountManager = true }) { Text("PERFIS") }
-                                    }
-                                    Text("BIBLIOTECA ANDROID", color = Color.White, fontWeight = FontWeight.Bold)
-                                    Text("O Pocket Trophy detecta aplicativos com atividade de inicialização. ROMs e emuladores podem ser adicionados quando o acesso a pastas e os formatos forem implementados.", color = Muted, fontSize = 11.sp)
-                                    Text("Tema escuro • orientação horizontal • touchscreen e controle Bluetooth/teclado", color = Muted)
-                                    Text("PAPEL DE PAREDE", color = Color.White, fontWeight = FontWeight.Bold)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        listOf("ROXO NEON", "AZUL CÓSMICO", "VIOLETA").forEachIndexed { index, name ->
-                                            FilterChip(selected = wallpaper == index, onClick = { wallpaper = index; prefs.edit().putInt("wallpaper", index).apply() }, label = { Text(name) })
-                                        }
-                                    }
-                                    Text("ATALHOS DO ANDROID", color = Color.White, fontWeight = FontWeight.Bold)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) } }) { Text("TELA") }
-                                        OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS)) } }) { Text("SOM") }
-                                        OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }) { Text("BLUETOOTH") }
-                                        OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS)) } }) { Text("WI-FI") }
-                                    }
-                                    Text("A biblioteca acompanha instalações e remoções enquanto o launcher está aberto.", color = Muted, fontSize = 12.sp)
-                                }
+                                } else { Column(Modifier.fillMaxSize().padding(42.dp), verticalArrangement = Arrangement.Center) { Text("Nenhum jogo encontrado", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold); Text("Instale aplicativos ou ajuste a pesquisa para preencher sua biblioteca.", color = Muted); Button(onClick = { page = "BIBLIOTECA"; searchText = "" }) { Text("Abrir biblioteca") } } }
                             }
                         }
+                        "JOGOS", "BIBLIOTECA" -> Column(Modifier.fillMaxSize().padding(28.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) { Text("Biblioteca de jogos", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(apps.size.toString() + " aplicativos  •  " + favorites.size + " favoritos", color = Muted); TextButton(onClick = { showKeyboard = true }) { Text("PESQUISAR", color = Gold) }; TextButton(onClick = { refreshApps() }) { Text("ATUALIZAR", color = Gold) } }
+                            LazyVerticalGrid(columns = GridCells.Adaptive(130.dp), contentPadding = PaddingValues(8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { items(apps.filter { a -> if (searchText == "#FAVORITOS") a.packageName in favorites else searchText.isBlank() || a.label.contains(searchText, true) }, key = { it.packageName }) { app -> Column(Modifier.background(Color.White.copy(alpha = .07f), RoundedCornerShape(14.dp)).clickable { pm.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity) }.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(64.dp)); Spacer(Modifier.height(9.dp)); Text(app.label, color = Color.White, fontSize = 11.sp, maxLines = 2); Text(if (app.packageName in favorites) "★ FAVORITO" else "☆ FAVORITAR", color = Gold, fontSize = 9.sp, modifier = Modifier.clickable { toggleFavorite(app.packageName) }.padding(6.dp)) } } }
+                        }
+                        "COLEÇÕES" -> Column(Modifier.fillMaxSize().padding(34.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("Coleções", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold); Row(verticalAlignment = Alignment.CenterVertically) { OutlinedTextField(value = collectionName, onValueChange = { collectionName = it }, label = { Text("Nome da coleção") }, modifier = Modifier.weight(1f), singleLine = true); Button(onClick = { val n = collectionName.trim(); if (n.isNotEmpty()) { collections = (collections + n).distinct().sorted(); prefs.edit().putStringSet("collections", collections.toSet()).apply(); collectionName = "" } }) { Text("CRIAR") } }; collections.forEach { n -> Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Text(n, color = Color.White, modifier = Modifier.weight(1f)); TextButton(onClick = { collections = collections - n; prefs.edit().putStringSet("collections", collections.toSet()).apply() }) { Text("REMOVER", color = Gold) } } } }
+                        "TROFÉUS" -> Column(Modifier.fillMaxSize().padding(30.dp).verticalScroll(rememberScrollState())) { Text("Troféus", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold); Text("CONQUISTAS POCKET TROPHY  •  GEARS OF WAR", color = Gold, modifier = Modifier.padding(top = 12.dp)); Text("57 conquistas catalogadas • desbloqueios aguardam integração com eventos reais do jogo.", color = Muted); gearsAchievements.forEach { a -> Row(Modifier.fillMaxWidth().padding(top = 8.dp).background(Panel, RoundedCornerShape(10.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(a.name, color = Color.White, fontWeight = FontWeight.Bold); Text(a.description, color = Muted, fontSize = 10.sp); Text("BLOQUEADA", color = Muted, fontSize = 9.sp) }; Text(a.gamerscore.toString() + " G", color = Gold) } } }
+                        "PERFIL" -> Column(Modifier.fillMaxSize().padding(34.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { PlayerAvatar(activePlayer?.avatarUri, playerName, 82.dp); Text(playerName, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold); Text("NÍVEL " + (1 + xp / 100) + "  •  " + xp + " XP", color = Gold); LinearProgressIndicator(progress = { (xp % 100) / 100f }, modifier = Modifier.width(280.dp), color = Gold); Button(onClick = { xp += 25; savePlayerProfile(playerName, xp, activePlayer?.avatarUri) }) { Text("REGISTRAR +25 XP") }; OutlinedTextField(value = playerName, onValueChange = { playerName = it; savePlayerProfile(it, xp, activePlayer?.avatarUri) }, label = { Text("Nome do jogador") }); TextButton(onClick = { showAccountManager = true }) { Text("TROCAR / GERENCIAR PERFIS", color = Gold) } }
+                        else -> Column(Modifier.fillMaxSize().padding(34.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) { Text("Configurações", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold); Text("Interface adaptada do PS5 Emu Shell para Android • identidade Pocket Trophy.", color = Muted); Text("APARÊNCIA", color = Gold, fontWeight = FontWeight.Bold); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("ROXO NEON", "AZUL CÓSMICO", "VIOLETA").forEachIndexed { i,n -> FilterChip(selected = wallpaper == i, onClick = { wallpaper = i; prefs.edit().putInt("wallpaper", i).apply() }, label = { Text(n) }) } }; Text("ATALHOS DO ANDROID", color = Gold, fontWeight = FontWeight.Bold); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }) { Text("TELA") }; OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS)) }) { Text("SOM") }; OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }) { Text("BLUETOOTH") }; OutlinedButton(onClick = { showControl = true }) { Text("CENTRAL DE CONTROLE") }; OutlinedButton(onClick = { showAccountManager = true }) { Text("PERFIS") } } }
                     }
                 }
             }
-
             if (showAccountManager) {
                 Dialog(onDismissRequest = { if (players.isNotEmpty()) showAccountManager = false }) {
                     Column(
