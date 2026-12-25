@@ -1,0 +1,534 @@
+{
+  "game": "Gears of War",
+  "platform": "Xbox 360",
+  "catalogVersion": 1,
+  "source": "Xbox 360 achievement list; reference: Dicas e Detonados (https://www.dicasedetonados.com/x360/gears-of-war/conquistas/)",
+  "totals": {
+    "achievements": 57,
+    "gamerscore": 1250,
+    "baseAchievements": 49,
+    "baseGamerscore": 1000,
+    "dlcAchievements": 8,
+    "dlcGamerscore": 250
+  },
+  "groups": {
+    "base": "Jogo base",
+    "hidden_fronts": "DLC — Hidden Fronts Multiplayer Map Pack 2",
+    "title_update": "DLC — Title Update"
+  },
+  "achievements": [
+    {
+      "id": 1,
+      "name": "Prison Breakout",
+      "gamerscore": 10,
+      "description": "Completed tutorial level on any skill level",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 2,
+      "name": "Completed Act 1 on Casual",
+      "gamerscore": 10,
+      "description": "Complete Act 1 on Casual Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 3,
+      "name": "Completed Act 2 on Casual",
+      "gamerscore": 10,
+      "description": "Complete Act 2 on Casual Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 4,
+      "name": "Completed Act 3 on Casual",
+      "gamerscore": 10,
+      "description": "Complete Act 3 on Casual Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 5,
+      "name": "Completed Act 4 on Casual",
+      "gamerscore": 10,
+      "description": "Complete Act 4 on Casual Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 6,
+      "name": "Completed Act 5 on Casual",
+      "gamerscore": 10,
+      "description": "Complete Act 5 on Casual Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 7,
+      "name": "Mercenary",
+      "gamerscore": 10,
+      "description": "Complete all acts on Casual Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 8,
+      "name": "Completed Act 1 on Hardcore",
+      "gamerscore": 20,
+      "description": "Complete Act 1 on Hardcore Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 9,
+      "name": "Completed Act 2 on Hardcore",
+      "gamerscore": 20,
+      "description": "Complete Act 2 on Hardcore Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 10,
+      "name": "Completed Act 3 on Hardcore",
+      "gamerscore": 20,
+      "description": "Complete Act 3 on Hardcore Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 11,
+      "name": "Completed Act 4 on Hardcore",
+      "gamerscore": 20,
+      "description": "Complete Act 4 on Hardcore Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 12,
+      "name": "Completed Act 5 on Hardcore",
+      "gamerscore": 20,
+      "description": "Complete Act 5 on Hardcore Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 13,
+      "name": "Soldier",
+      "gamerscore": 20,
+      "description": "Complete all acts on Hardcore Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 14,
+      "name": "Completed Act 1 on Insane",
+      "gamerscore": 30,
+      "description": "Complete Act 1 on Insane Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 15,
+      "name": "Completed Act 2 on Insane",
+      "gamerscore": 30,
+      "description": "Complete Act 2 on Insane Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 16,
+      "name": "Completed Act 3 on Insane",
+      "gamerscore": 30,
+      "description": "Complete Act 3 on Insane Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 17,
+      "name": "Completed Act 4 on Insane",
+      "gamerscore": 30,
+      "description": "Complete Act 4 on Insane Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 18,
+      "name": "Completed Act 5 on Insane",
+      "gamerscore": 30,
+      "description": "Complete Act 5 on Insane Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 19,
+      "name": "Commando",
+      "gamerscore": 30,
+      "description": "Complete all acts on Insane Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 20,
+      "name": "Time to Remember",
+      "gamerscore": 10,
+      "description": "Recover one-third of the COG tags (on any difficulty)",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 21,
+      "name": "Honor-Bound",
+      "gamerscore": 20,
+      "description": "Recover two-thirds of the COG tags (on any difficulty)",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 22,
+      "name": "For the Fallen",
+      "gamerscore": 30,
+      "description": "Recover all of the COG tags (on any difficulty)",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 23,
+      "name": "My Love for You Is Like a Truck",
+      "gamerscore": 30,
+      "description": "Defeat a Berserker on Hardcore Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 24,
+      "name": "Broken Fingers",
+      "gamerscore": 30,
+      "description": "Defeat a Corpser on Hardcore Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 25,
+      "name": "A Dish Best Served Cold",
+      "gamerscore": 30,
+      "description": "Defeat General RAAM on Hardcore Difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 26,
+      "name": "Zen and the Art of Reloading",
+      "gamerscore": 10,
+      "description": "Perform 25 perfect active reloads (on any difficulty)",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 27,
+      "name": "Zen and the Art Part 2",
+      "gamerscore": 20,
+      "description": "Perform 5 perfect active reloads in a row (on any difficulty)",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 28,
+      "name": "Clusterluck",
+      "gamerscore": 20,
+      "description": "Kill 3 enemies at once 10 different times (on any difficulty)",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 29,
+      "name": "A Series of Tubes",
+      "gamerscore": 20,
+      "description": "Host and complete 50 ranked matches",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 30,
+      "name": "Dom-curious",
+      "gamerscore": 10,
+      "description": "Complete 1 co-op chapter as Dominic Santiago on any difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 31,
+      "name": "Domination",
+      "gamerscore": 20,
+      "description": "Complete 10 different co-op chapters as Dominic Santiago on any difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 32,
+      "name": "I Can't Quit You Dom",
+      "gamerscore": 30,
+      "description": "Complete all acts in co-op as Dominic Santiago on any difficulty",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 33,
+      "name": "Don't You Die On Me",
+      "gamerscore": 10,
+      "description": "Revive 100 teammates in ranked matches",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 34,
+      "name": "Fall Down Go Boom",
+      "gamerscore": 20,
+      "description": "Kill 100 enemies in ranked matches with the Boomshot",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 35,
+      "name": "Pistolero",
+      "gamerscore": 20,
+      "description": "Kill 100 enemies in ranked matches with a pistol",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 36,
+      "name": "The Nuge",
+      "gamerscore": 20,
+      "description": "Kill 100 enemies in ranked matches with the Torque Bow",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 37,
+      "name": "I Spy with My Little Eye",
+      "gamerscore": 20,
+      "description": "Kill 100 enemies in ranked matches with the Longshot",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 38,
+      "name": "Don't Hurt 'Em",
+      "gamerscore": 20,
+      "description": "Kill 100 enemies in ranked matches with the Hammer of Dawn",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 39,
+      "name": "It's a Massacre",
+      "gamerscore": 10,
+      "description": "Kill 100 enemies in ranked matches with the Chainsaw",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 40,
+      "name": "Curb Appeal",
+      "gamerscore": 20,
+      "description": "Kill 100 enemies in ranked matches with the curb stomp",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 41,
+      "name": "Capital Punishment",
+      "gamerscore": 20,
+      "description": "Kill 100 enemies in ranked matches with an execution",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 42,
+      "name": "Is It a Spider",
+      "gamerscore": 30,
+      "description": "Kill 100 enemies in ranked matches with grenade tag",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 43,
+      "name": "The Money Shot",
+      "gamerscore": 20,
+      "description": "Kill 100 enemies in ranked matches with a headshot",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 44,
+      "name": "Always Remember Your First",
+      "gamerscore": 10,
+      "description": "Finish playing a versus ranked match",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 45,
+      "name": "Don't Hate the Player",
+      "gamerscore": 10,
+      "description": "Finish with the highest points in a ranked match",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 46,
+      "name": "Mix It Up",
+      "gamerscore": 20,
+      "description": "Win a ranked match in every versus game type",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 47,
+      "name": "Around the World",
+      "gamerscore": 30,
+      "description": "Win a ranked match on every versus map",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 48,
+      "name": "Can't Touch Me",
+      "gamerscore": 20,
+      "description": "Win 10 ranked matches without losing a round",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 49,
+      "name": "Seriously ...",
+      "gamerscore": 50,
+      "description": "Kill 10,000 people in versus ranked match total",
+      "group": "base",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 50,
+      "name": "You Down With E.P.I.C?",
+      "gamerscore": 30,
+      "description": "Win a multiplayer match of 3+ rounds in any game type on 6 different downloadable maps",
+      "group": "hidden_fronts",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 51,
+      "name": "Green Thumb",
+      "gamerscore": 30,
+      "description": "Win 20 multiplayer matches of 3+ rounds in any game type on the Garden multiplayer map",
+      "group": "hidden_fronts",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 52,
+      "name": "Mind the Gap",
+      "gamerscore": 30,
+      "description": "Win 20 multiplayer matches of 3+ rounds in any game type on the Subway multiplayer map",
+      "group": "hidden_fronts",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 53,
+      "name": "Purdy Mouth",
+      "gamerscore": 30,
+      "description": "Win 20 multiplayer matches of 3+ rounds in any game type on the Bullet Marsh multiplayer map",
+      "group": "hidden_fronts",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 54,
+      "name": "All That Juice",
+      "gamerscore": 30,
+      "description": "Win 20 multiplayer matches of 3+ rounds in any game type on the Process multiplayer map",
+      "group": "hidden_fronts",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 55,
+      "name": "THIS! IS! ANNEX!",
+      "gamerscore": 40,
+      "description": "Complete 100 multiplayer matches of 3+ rounds in Annex and capture 3 objectives in each match",
+      "group": "title_update",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 56,
+      "name": "Inconceivable!",
+      "gamerscore": 30,
+      "description": "Win 20 rounds of multiplayer matches in Annex by fewer than 5 points",
+      "group": "title_update",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    },
+    {
+      "id": 57,
+      "name": "Nub Pwn3r",
+      "gamerscore": 30,
+      "description": "Win 20 rounds of multiplayer matches in Annex by shutting out the opposing team",
+      "group": "title_update",
+      "unlockState": "locked",
+      "unlockEvent": "unmapped"
+    }
+  ]
+}
