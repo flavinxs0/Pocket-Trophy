@@ -217,8 +217,8 @@ private fun PocketTrophyApp() {
                                         StatTile("BRONZE", "0")
                                     }
                                     Spacer(Modifier.height(18.dp))
-                                    Text("Nenhum perfil PSN conectado.", color = Color.White, fontWeight = FontWeight.Bold)
-                                    Text("A integração oficial de troféus exige autenticação e acesso a uma fonte compatível. Os contadores permanecem zerados até a conexão real.", color = Muted)
+                                    Text("CONQUISTAS POCKET TROPHY", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("Este espaço será dedicado às conquistas próprias do Pocket Trophy: desafios de jogo, metas de XP e marcos da sua biblioteca. Não depende de conta externa.", color = Muted)
                                 }
                             }
                             "PERFIL" -> {
