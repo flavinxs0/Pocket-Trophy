@@ -11,6 +11,8 @@ import android.media.AudioManager
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -58,6 +60,26 @@ class MainActivity : ComponentActivity() {
 }
 
 private data class InstalledApp(val label: String, val packageName: String, val icon: Bitmap)
+private data class LocalPlayer(val id: String, val name: String, val xp: Int, val avatarUri: String?)
+
+private fun readPlayers(prefs: android.content.SharedPreferences): List<LocalPlayer> = runCatching {
+    val raw = prefs.getString("local_players", null) ?: return emptyList()
+    val array = org.json.JSONArray(raw)
+    (0 until array.length()).map { i ->
+        val item = array.getJSONObject(i)
+        LocalPlayer(item.getString("id"), item.getString("name"), item.optInt("xp", 0),
+            item.optString("avatar", "").takeIf { it.isNotBlank() })
+    }
+}.getOrDefault(emptyList())
+
+private fun writePlayers(prefs: android.content.SharedPreferences, players: List<LocalPlayer>, activeId: String) {
+    val array = org.json.JSONArray()
+    players.forEach { player ->
+        array.put(org.json.JSONObject().put("id", player.id).put("name", player.name)
+            .put("xp", player.xp).put("avatar", player.avatarUri ?: ""))
+    }
+    prefs.edit().putString("local_players", array.toString()).putString("active_player", activeId).apply()
+}
 private data class GameAchievement(val id: Int, val name: String, val gamerscore: Int, val description: String, val group: String)
 
 private fun loadGearsAchievements(context: Context): List<GameAchievement> = runCatching {
@@ -79,8 +101,40 @@ private fun PocketTrophyApp() {
     var page by remember { mutableStateOf("INÍCIO") }
     var apps by remember { mutableStateOf(emptyList<InstalledApp>()) }
     val gearsAchievements = remember { loadGearsAchievements(context) }
-    var playerName by remember { mutableStateOf(prefs.getString("player_name", "Player") ?: "Player") }
-    var xp by remember { mutableIntStateOf(prefs.getInt("xp", 0)) }
+    var players by remember { mutableStateOf(readPlayers(prefs)) }
+    var activePlayerId by remember { mutableStateOf(prefs.getString("active_player", "") ?: "") }
+    var showAccountManager by remember { mutableStateOf(players.isEmpty()) }
+    var creatingAccount by remember { mutableStateOf(false) }
+    var newPlayerName by remember { mutableStateOf("") }
+    var newAvatarUri by remember { mutableStateOf<String?>(null) }
+    var playerName by remember { mutableStateOf(players.firstOrNull { it.id == activePlayerId }?.name ?: "Player") }
+    var xp by remember { mutableIntStateOf(players.firstOrNull { it.id == activePlayerId }?.xp ?: 0) }
+    val activePlayer = players.firstOrNull { it.id == activePlayerId }
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            newAvatarUri = uri.toString()
+        }
+    }
+    fun savePlayerProfile(name: String, points: Int, avatar: String?) {
+        val updated = players.map { if (it.id == activePlayerId) it.copy(name = name, xp = points, avatarUri = avatar) else it }
+        players = updated
+        writePlayers(prefs, updated, activePlayerId)
+    }
+    fun createLocalPlayer() {
+        val cleanName = newPlayerName.trim().ifBlank { "Player ${players.size + 1}" }
+        val id = java.util.UUID.randomUUID().toString()
+        val player = LocalPlayer(id, cleanName, 0, newAvatarUri)
+        players = players + player
+        activePlayerId = id
+        playerName = cleanName
+        xp = 0
+        writePlayers(prefs, players, id)
+        creatingAccount = false
+        showAccountManager = false
+        newPlayerName = ""
+        newAvatarUri = null
+    }
     var wallpaper by remember { mutableIntStateOf(prefs.getInt("wallpaper", 0)) }
     var showControl by remember { mutableStateOf(false) }
     var appCount by remember { mutableIntStateOf(0) }
@@ -152,7 +206,23 @@ private fun PocketTrophyApp() {
                 Column(Modifier.width(210.dp).fillMaxHeight()) {
                     Text("POCKET", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
                     Text("TROPHY", color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).clickable {
+                            showAccountManager = true
+                            creatingAccount = false
+                        }.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PlayerAvatar(activePlayer?.avatarUri, playerName)
+                        Spacer(Modifier.width(9.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(playerName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
+                            Text("TROCAR PERFIL", color = Gold, fontSize = 9.sp)
+                        }
+                        Text("⌄", color = Gold, fontSize = 18.sp)
+                    }
+                    Spacer(Modifier.height(18.dp))
                     pages.forEach { item ->
                         val active = page == item
                         Box(
@@ -166,7 +236,7 @@ private fun PocketTrophyApp() {
                     }
                     Spacer(Modifier.weight(1f))
                     Text("$playerName  •  Nível ${1 + xp / 100}", color = Gold, fontSize = 12.sp)
-                    Text("$xp XP", color = Muted, fontSize = 11.sp)
+                    Text("$xp XP  •  ${players.size} perfil(is)", color = Muted, fontSize = 11.sp)
                 }
                 Spacer(Modifier.width(22.dp))
                 Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -279,8 +349,9 @@ private fun PocketTrophyApp() {
                                     Spacer(Modifier.height(12.dp))
                                     LinearProgressIndicator(progress = { (xp % 100) / 100f }, modifier = Modifier.width(260.dp), color = Gold)
                                     Spacer(Modifier.height(14.dp))
-                                    Button(onClick = { xp += 25; prefs.edit().putInt("xp", xp).apply() }) { Text("REGISTRAR +25 XP") }
-                                    OutlinedTextField(value = playerName, onValueChange = { playerName = it; prefs.edit().putString("player_name", it).apply() }, label = { Text("Nome do jogador") }, singleLine = true)
+                                    Button(onClick = { xp += 25; savePlayerProfile(playerName, xp, activePlayer?.avatarUri) }) { Text("REGISTRAR +25 XP") }
+                                    OutlinedTextField(value = playerName, onValueChange = { playerName = it; savePlayerProfile(it, xp, activePlayer?.avatarUri) }, label = { Text("Nome do jogador") }, singleLine = true)
+                                    TextButton(onClick = { showAccountManager = true }) { Text("TROCAR / GERENCIAR PERFIS", color = Gold) }
                                 }
                             }
                             else -> {
@@ -307,6 +378,65 @@ private fun PocketTrophyApp() {
                     }
                 }
             }
+
+            if (showAccountManager) {
+                Dialog(onDismissRequest = { if (players.isNotEmpty()) showAccountManager = false }) {
+                    Column(
+                        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(24.dp)).padding(22.dp)
+                            .heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(if (players.isEmpty()) "BEM-VINDO AO POCKET TROPHY" else "QUEM VAI JOGAR?", color = Gold, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                        Text(if (players.isEmpty()) "Crie seu perfil ou entre em uma conta já criada neste aparelho." else "Escolha um perfil para continuar.", color = Muted, fontSize = 12.sp)
+                        if (creatingAccount) {
+                            Text("CRIAR CONTA", color = Color.White, fontWeight = FontWeight.Bold)
+                            OutlinedTextField(value = newPlayerName, onValueChange = { newPlayerName = it }, label = { Text("Nome do jogador") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                PlayerAvatar(newAvatarUri, newPlayerName.ifBlank { "Novo jogador" })
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("FOTO DE PERFIL", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("Escolha uma imagem da galeria.", color = Muted, fontSize = 10.sp)
+                                }
+                                TextButton(onClick = { avatarPicker.launch(arrayOf("image/*")) }) { Text("ESCOLHER") }
+                            }
+                            Button(onClick = { createLocalPlayer() }, modifier = Modifier.fillMaxWidth()) { Text("CRIAR CONTA") }
+                            TextButton(onClick = { creatingAccount = false }) { Text("VOLTAR") }
+                        } else {
+                            if (players.isEmpty()) {
+                                Button(onClick = { creatingAccount = true }, modifier = Modifier.fillMaxWidth()) { Text("CRIAR CONTA") }
+                                OutlinedButton(onClick = { creatingAccount = true }, modifier = Modifier.fillMaxWidth()) { Text("INICIAR SESSÃO") }
+                                Text("Ainda não há perfis salvos neste aparelho. Para iniciar sessão, primeiro crie uma conta local.", color = Muted, fontSize = 10.sp)
+                            } else {
+                                players.forEach { player ->
+                                    Row(
+                                        Modifier.fillMaxWidth().background(if (player.id == activePlayerId) Purple.copy(alpha = .18f) else Background, RoundedCornerShape(14.dp))
+                                            .clickable {
+                                                activePlayerId = player.id
+                                                playerName = player.name
+                                                xp = player.xp
+                                                writePlayers(prefs, players, player.id)
+                                                showAccountManager = false
+                                            }.padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        PlayerAvatar(player.avatarUri, player.name)
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(player.name, color = Color.White, fontWeight = FontWeight.Bold)
+                                            Text("Nível \${1 + player.xp / 100}  •  \${player.xp} XP", color = Muted, fontSize = 10.sp)
+                                        }
+                                        if (player.id == activePlayerId) Text("ATIVO", color = Gold, fontSize = 9.sp)
+                                    }
+                                }
+                                Button(onClick = { creatingAccount = true }, modifier = Modifier.fillMaxWidth()) { Text("ADICIONAR CONTA") }
+                                TextButton(onClick = { showAccountManager = false }, modifier = Modifier.align(Alignment.End)) { Text("FECHAR") }
+                            }
+                        }
+                    }
+                }
+            }
+
             if (showControl) {
                 Dialog(onDismissRequest = { showControl = false }) {
                     Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -347,5 +477,25 @@ private fun StatTile(label: String, value: String) {
     Column(Modifier.background(Panel, RoundedCornerShape(14.dp)).padding(14.dp).width(92.dp)) {
         Text(value, color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Text(label, color = Muted, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun PlayerAvatar(uri: String?, name: String, size: androidx.compose.ui.unit.Dp = 42.dp) {
+    val context = LocalContext.current
+    val bitmap = remember(uri) {
+        if (uri == null) null else runCatching {
+            context.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { android.graphics.BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+    }
+    Box(
+        Modifier.size(size).background(Purple.copy(alpha = .28f), RoundedCornerShape(50)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (bitmap != null) {
+            Image(bitmap.asImageBitmap(), contentDescription = "Foto de $name", modifier = Modifier.fillMaxSize())
+        } else {
+            Text(name.trim().firstOrNull()?.uppercase() ?: "P", color = Gold, fontWeight = FontWeight.Black, fontSize = (size.value * .42f).sp)
+        }
     }
 }
